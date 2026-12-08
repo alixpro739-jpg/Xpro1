@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>X PRO: نبرد نابغه‌ها</title>
+<meta name="claude:search" content="X PRO: نبرد نابغه‌ها یک بازی دوز (Tic-Tac-Toe) فارسی و نئونی با ۱۰۰۰ مرحله است. بازیکن با X در برابر هوش مصنوعی O می‌جنگد، با هر برد ۳۰۰ پرو کوین می‌گیرد، جایزه روزانه برمی‌دارد و پوسته‌های صفحه را از فروشگاه می‌خرد. ظاهر تیره با نورهای نئونی دارد.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#07061a;--panel:#120f2e;--ink:#eef0ff;--mut:#8f93c4;--gold:#ffd447;--x:#00e5ff;--o:#ff2bd6;--line:#6b5cff;--cell:rgba(255,255,255,.05)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:radial-gradient(900px 500px at 50% -10%,#241a66 0,transparent 60%),var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 90px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.logo{font-weight:900;font-size:26px;letter-spacing:1px;text-shadow:0 0 14px var(--x),0 0 30px var(--line)}
+.logo b{color:var(--x)}.logo i{font-style:normal;color:var(--o)}
+.coins{background:var(--panel);border:1px solid #ffd44766;border-radius:999px;padding:6px 14px;font-weight:700;color:var(--gold);box-shadow:0 0 16px #ffd44722;white-space:nowrap}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.bar{background:var(--panel);border-radius:16px;padding:12px 14px;border:1px solid #2a2560;margin-bottom:14px}
+.bar .r{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.bar .r b{font-size:20px;color:var(--x)}
+.track{height:8px;background:#0b0925;border-radius:9px;margin-top:10px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--x),var(--o));box-shadow:0 0 10px var(--x);transition:width .5s}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:#ff2bd622;color:#ff8be9;font-size:12px;margin-inline-start:6px}
+.board{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;border-radius:22px;background:var(--panel);border:2px solid var(--line);box-shadow:0 0 28px color-mix(in srgb,var(--line) 55%,transparent),inset 0 0 30px #0006;aspect-ratio:1;width:min(100%,430px);margin:0 auto}
+.cell{background:var(--cell);border-radius:16px;font-size:clamp(44px,15vw,78px);font-weight:900;line-height:1;display:grid;place-items:center;border:1px solid #ffffff14;transition:transform .15s,background .2s}
+.cell:not(.f):not(:disabled):hover{background:#ffffff12;transform:scale(1.03)}
+.cell.X{color:var(--x);text-shadow:0 0 12px var(--x),0 0 30px var(--x)}
+.cell.O{color:var(--o);text-shadow:0 0 12px var(--o),0 0 30px var(--o)}
+.cell.f{animation:pop .25s}
+.cell.w{background:#ffffff1f;box-shadow:0 0 22px currentColor;animation:pulse .7s infinite alternate}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes pulse{to{transform:scale(1.06)}}
+.board.rainbow{animation:hue 5s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+.board.legend{animation:leg 2.4s ease-in-out infinite alternate}
+@keyframes leg{from{box-shadow:0 0 20px #ff1f5a88}to{box-shadow:0 0 55px #ffd447cc}}
+.status{text-align:center;margin:14px 0 4px;font-weight:700;min-height:28px}
+.row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.btn{background:linear-gradient(135deg,var(--line),var(--o));padding:11px 20px;border-radius:14px;font-weight:700;box-shadow:0 0 18px #6b5cff55}
+.btn.alt{background:var(--panel);border:1px solid #3a3480;box-shadow:none}
+.btn.gold{background:linear-gradient(135deg,#ffb300,#ffe27a);color:#2a1d00}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+nav{position:fixed;inset:auto 0 0 0;background:#0d0a26ee;backdrop-filter:blur(8px);border-top:1px solid #2a2560;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:160px;background:transparent;border-radius:12px;padding:9px 4px;color:var(--mut);font-weight:700}
+nav button.on{background:#6b5cff33;color:#fff;box-shadow:0 0 14px #6b5cff66}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--panel);border:1px solid #2a2560;border-radius:18px;padding:12px;text-align:center}
+.card.eq{border-color:var(--gold);box-shadow:0 0 18px #ffd44744}
+.prev{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:92px;margin:0 auto 8px;padding:6px;border-radius:12px;background:var(--panel);border:2px solid var(--line)}
+.prev span{aspect-ratio:1;display:grid;place-items:center;font-weight:900;font-size:17px;background:var(--cell);border-radius:6px}
+.card h4{margin:4px 0;font-size:15px}.card small{color:var(--gold);display:block;margin-bottom:8px}
+.card .btn{width:100%;padding:8px}
+.daily{text-align:center;padding:26px 16px}
+.daily .big{font-size:56px;margin:0}
+.over{position:fixed;inset:0;background:#05031acc;display:none;place-items:center;z-index:9;padding:20px}
+.over.on{display:grid}
+.modal{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:26px 22px;text-align:center;max-width:360px;width:100%;box-shadow:0 0 40px #6b5cff66;animation:pop .3s}
+.modal h2{margin:0 0 8px;font-size:26px}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#fff;color:#14102e;padding:9px 18px;border-radius:12px;font-weight:700;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%}
+.toast.on{opacity:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center;font-size:13px;color:var(--mut)}
+.stats b{display:block;color:var(--ink);font-size:18px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><b>X</b> PRO<i>.</i></div><div class="coins">🪙 <span id="coins">۰</span> پرو کوین</div></header>
+<p class="sub">نبرد نابغه‌ها: ۱۰۰۰ مرحله، هر مرحله هوش مصنوعی باهوش‌تر.</p>
+
+<section class="tab on" id="t-game">
+ <div class="bar"><div class="r"><span>مرحله <b id="lvl">۱</b> از ۱۰۰۰</span><span>هوش حریف: <span id="ai">۰٪</span><span class="tag" id="rank">مبتدی</span></span></div><div class="track"><i id="prog"></i></div></div>
+ <div class="board" id="board"></div>
+ <div class="status" id="status"></div>
+ <div class="row"><button class="btn alt" id="restart">شروع دوباره</button></div>
+ <div class="stats"><div><b id="sw">۰</b>برد</div><div><b id="sp">۰</b>بازی</div><div><b id="sr">۰٪</b>نرخ برد</div></div>
+</section>
+
+<section class="tab" id="t-shop">
+ <h3 style="margin:4px 0 12px">فروشگاه پوسته‌ها</h3>
+ <div class="grid" id="shop"></div>
+</section>
+
+<section class="tab" id="t-daily">
+ <div class="bar daily">
+  <p class="big">🎁</p><h3>جایزه روزانه</h3>
+  <p class="sub">هر روز ۱۰۰ پرو کوین هدیه بگیر.</p>
+  <button class="btn gold" id="claim">دریافت ۱۰۰ پرو کوین</button>
+  <p class="sub" id="cd" style="margin-top:14px"></p>
+ </div>
+</section>
+</div>
+
+<nav>
+ <button class="on" data-t="game">🎮 بازی</button>
+ <button data-t="shop">🛍️ فروشگاه</button>
+ <button data-t="daily">🎁 جایزه</button>
+</nav>
+
+<div class="over" id="over"><div class="modal"><h2 id="oh"></h2><p id="op" class="sub" style="font-size:15px"></p><div class="row"><button class="btn" id="ob"></button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SKINS=[
+{id:'c',n:'نئون کلاسیک',p:0,x:'#00e5ff',o:'#ff2bd6',l:'#6b5cff'},
+{id:'f',n:'آتش‌فشان',p:500,x:'#ff9a1f',o:'#ff3030',l:'#ff5a1f'},
+{id:'j',n:'جنگل سایبر',p:1500,x:'#39ff88',o:'#d6ff3a',l:'#1fd17a'},
+{id:'i',n:'یخ قطبی',p:3000,x:'#9be7ff',o:'#c9b8ff',l:'#6fb8ff'},
+{id:'g',n:'طلای سلطنتی',p:6000,x:'#ffd447',o:'#fff1b8',l:'#ffb300'},
+{id:'k',n:'کهکشان',p:12000,x:'#b66bff',o:'#ff6bd6',l:'#7a3cff'},
+{id:'d',n:'الماس سیاه',p:25000,x:'#ffffff',o:'#8a8aa0',l:'#cfd2ff'},
+{id:'r',n:'رنگین‌کمان',p:50000,x:'#ff4d6d',o:'#4dd8ff',l:'#a86bff',fx:'rainbow'},
+{id:'z',n:'افسانه X PRO',p:100000,x:'#ff1f5a',o:'#ffd447',l:'#ff1f5a',fx:'legend'}
+];
+const KEY='xpro_save_v1',WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let S={lvl:1,coins:0,own:['c'],skin:'c',daily:'',wins:0,played:0};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id),fa=n=>Number(n).toLocaleString('fa-IR');
+let b,over,busy;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+const power=l=>Math.min(.9,.1+Math.sqrt(l)*.04);
+const rank=l=>l<20?'مبتدی':l<60?'آماده':l<150?'ماهر':l<400?'استاد':l<800?'نابغه':'افسانه';
+function skin(){return SKINS.find(s=>s.id===S.skin)||SKINS[0]}
+function applySkin(){const s=skin(),r=document.documentElement.style;r.setProperty('--x',s.x);r.setProperty('--o',s.o);r.setProperty('--line',s.l);$('board').className='board '+(s.fx||'')}
+function hud(){$('coins').textContent=fa(S.coins);$('lvl').textContent=fa(S.lvl);$('ai').textContent=fa(Math.round(power(S.lvl)*100))+'٪';$('rank').textContent=rank(S.lvl);$('prog').style.width=(S.lvl/10)+'%';$('sw').textContent=fa(S.wins);$('sp').textContent=fa(S.played);$('sr').textContent=fa(S.played?Math.round(S.wins/S.played*100):0)+'٪'}
+function res(a){for(const l of WINS){const[x,y,z]=l;if(a[x]&&a[x]===a[y]&&a[x]===a[z])return{w:a[x],l}}return a.every(Boolean)?{w:'D'}:null}
+function mm(a,t){const r=res(a);if(r)return r.w==='O'?1:r.w==='X'?-1:0;let best=t==='O'?-2:2;for(let i=0;i<9;i++)if(!a[i]){a[i]=t;const v=mm(a,t==='O'?'X':'O');a[i]='';best=t==='O'?Math.max(best,v):Math.min(best,v)}return best}
+function aiMove(){const free=[...Array(9).keys()].filter(i=>!b[i]);if(Math.random()>power(S.lvl))return free[Math.floor(Math.random()*free.length)];let bv=-2,pool=[];for(const i of free){b[i]='O';const v=mm(b,'X');b[i]='';if(v>bv){bv=v;pool=[i]}else if(v===bv)pool.push(i)}return pool[Math.floor(Math.random()*pool.length)]}
+function draw(line){const c=$('board').children;for(let i=0;i<9;i++){c[i].textContent=b[i];c[i].className='cell'+(b[i]?' f '+b[i]:'')+(line&&line.includes(i)?' w':'');c[i].disabled=!!b[i]||over}}
+function newGame(){b=Array(9).fill('');over=false;busy=false;draw();$('status').textContent='نوبت شماست: X را بگذارید';$('status').style.color='var(--x)'}
+function finish(r){over=true;draw(r.l);S.played++;const m=$('over');
+ if(r.w==='X'){S.wins++;S.coins+=300;const done=S.lvl>=1000;if(!done)S.lvl++;save();hud();
+  $('oh').textContent=done?'🏆 قهرمان نهایی!':'🎉 پیروز شدید!';$('op').textContent=done?'هر ۱۰۰۰ مرحله را فتح کردید و ۳۰۰ پرو کوین گرفتید.':'۳۰۰ پرو کوین گرفتید. مرحله '+fa(S.lvl)+' منتظر شماست.';$('ob').textContent=done?'بازی دوباره':'مرحله بعد'}
+ else if(r.w==='O'){save();hud();$('oh').textContent='💀 باختید';$('op').textContent='هوش مصنوعی این دور را برد. دوباره امتحان کنید.';$('ob').textContent='تلاش دوباره'}
+ else{save();hud();$('oh').textContent='🤝 مساوی';$('op').textContent='کسی نبرد. همین مرحله را دوباره بازی کنید.';$('ob').textContent='بازی دوباره'}
+ $('status').textContent=r.w==='X'?'برد!':r.w==='O'?'باخت':'مساوی';
+ setTimeout(()=>m.classList.add('on'),r.w==='D'?500:900)}
+function play(i){if(over||busy||b[i])return;b[i]='X';let r=res(b);draw(r&&r.l);if(r)return finish(r);busy=true;$('status').textContent='هوش مصنوعی فکر می‌کند…';$('status').style.color='var(--o)';
+ setTimeout(()=>{b[aiMove()]='O';r=res(b);busy=false;draw(r&&r.l);if(r)return finish(r);$('status').textContent='نوبت شماست: X را بگذارید';$('status').style.color='var(--x)'},450)}
+function shop(){$('shop').innerHTML=SKINS.map(s=>{const own=S.own.includes(s.id),eq=S.skin===s.id;
+ return`<div class="card${eq?' eq':''}" style="--x:${s.x};--o:${s.o};--line:${s.l}"><div class="prev"><span style="color:${s.x};text-shadow:0 0 8px ${s.x}">X</span><span style="color:${s.o};text-shadow:0 0 8px ${s.o}">O</span><span style="color:${s.x};text-shadow:0 0 8px ${s.x}">X</span><span></span><span style="color:${s.x};text-shadow:0 0 8px ${s.x}">X</span><span style="color:${s.o};text-shadow:0 0 8px ${s.o}">O</span><span style="color:${s.o};text-shadow:0 0 8px ${s.o}">O</span><span></span><span style="color:${s.x};text-shadow:0 0 8px ${s.x}">X</span></div><h4>${s.n}</h4><small>${s.p?'🪙 '+fa(s.p):'رایگان'}</small><button class="btn ${own?'alt':'gold'}" data-s="${s.id}" ${eq?'disabled':''}>${eq?'فعال':own?'استفاده':'خرید'}</button></div>`}).join('')}
+$('shop').onclick=e=>{const id=e.target.dataset&&e.target.dataset.s;if(!id)return;const s=SKINS.find(x=>x.id===id);
+ if(!S.own.includes(id)){if(S.coins<s.p)return toast('سکه کافی نیست. '+fa(s.p-S.coins)+' پرو کوین کم دارید');S.coins-=s.p;S.own.push(id);toast('پوسته «'+s.n+'» خریداری شد')}
+ S.skin=id;save();applySkin();hud();shop()};
+const today=()=>new Date().toDateString();
+function daily(){const ok=S.daily!==today();$('claim').disabled=!ok;if(ok){$('cd').textContent='جایزه امروز آماده است.';return}
+ const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),d=Math.max(0,m-n),p=v=>fa(String(Math.floor(v)).padStart(2,'0'));
+ $('cd').textContent='جایزه بعدی تا '+p(d/36e5)+':'+p(d%36e5/6e4)+':'+p(d%6e4/1e3)+' دیگر'}
+$('claim').onclick=()=>{if(S.daily===today())return;S.daily=today();S.coins+=100;save();hud();daily();toast('۱۰۰ پرو کوین به حساب شما اضافه شد')};
+setInterval(()=>{if($('t-daily').classList.contains('on'))daily()},1000);
+document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));x.classList.add('on');$('t-'+x.dataset.t).classList.add('on');if(x.dataset.t==='shop')shop();if(x.dataset.t==='daily')daily()});
+$('board').innerHTML='<button class="cell"></button>'.repeat(9);
+[...$('board').children].forEach((c,i)=>c.onclick=()=>play(i));
+$('restart').onclick=newGame;
+$('ob').onclick=()=>{$('over').classList.remove('on');newGame()};
+applySkin();hud();newGame();daily();
+</script>
+</body>
+</html>
